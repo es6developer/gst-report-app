@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Report - Ready</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #1c1c1e;
+            --surface-2: #2c2c2e;
+            --surface-3: #3a3a3c;
+            --text: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --accent: #2997ff;
+            --green: #30d158;
+            --red: #ff453a;
+            --orange: #ff9f0a;
+            --border: rgba(255,255,255,0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ─── Result Hero ─── */
+        .result-hero {
+            padding: 60px 0 30px;
+            text-align: center;
+            position: relative;
+        }
+        .result-hero::before {
+            content: '';
+            position: absolute;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(48,209,88,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .check-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(48,209,88,0.12);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .check-icon svg { width: 32px; height: 32px; fill: var(--green); }
+        .result-hero h1 {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .result-hero .subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+        .result-hero .subtitle strong { color: var(--text); }
+
+        /* ─── Stats ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .stat-card .label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+        .stat-card .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        .stat-card .value.green { color: var(--green); }
+        .stat-card .value.accent { color: var(--accent); }
+        .stat-card .sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ─── Tab Bar ─── */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            width: fit-content;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active {
+            background: var(--surface-2);
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-green { background: var(--green); }
+        .dot-red { background: var(--red); }
+        .dot-blue { background: var(--accent); }
+        .dot-orange { background: var(--orange); }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ─── Table ─── */
+        .table-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            max-height: 520px;
+            overflow-y: auto;
+        }
+        .table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .table-scroll::-webkit-scrollbar-track { background: transparent; }
+        .table-scroll::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: #1a3a5c;
+            border-bottom: 2px solid #2997ff;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: var(--text);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: rgba(41,151,255,0.06); }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        tbody tr:nth-child(even):hover { background: rgba(41,151,255,0.06); }
+
+        td.num { text-align: right !important; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; }
+        td.center { text-align: center !important; }
+        td.label { font-weight: 500; }
+        td.zero { color: var(--surface-3); }
+
+        .col-supply { display: none; }
+
+        /* ─── Sheet Description ─── */
+        .sheet-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding: 0 4px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        /* ─── Download ─── */
+        .download-section {
+            text-align: center;
+            padding: 40px 0 60px;
+        }
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 44px;
+            background: linear-gradient(135deg, #30d158, #34c759);
+            color: #fff;
+            border: none;
+            border-radius: 980px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        .btn-download:hover {
+            transform: scale(1.04);
+            box-shadow: 0 4px 24px rgba(48,209,88,0.35);
+            color: #fff;
+        }
+        .btn-download svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: 980px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-family: inherit;
+            margin-left: 12px;
+        }
+        .btn-back:hover { background: var(--surface-2); color: var(--text); }
+
+        /* ─── Info ─── */
+        .info-box {
+            background: rgba(41,151,255,0.06);
+            border: 1px solid rgba(41,151,255,0.12);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .info-box svg { width: 18px; height: 18px; fill: var(--accent); flex-shrink: 0; margin-top: 2px; }
+        .info-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0; }
+        .info-box strong { color: var(--text); }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+        .footer p { font-size: 12px; color: var(--surface-3); }
+
+        .table-total {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 12px 20px;
+            background: #1a3a5c;
+            border-top: 2px solid #2997ff;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        .table-total .tlabel {
+            font-weight: 700;
+            color: #fff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .table-total span { color: rgba(255,255,255,0.6); }
+        .table-total strong { color: #fff; font-weight: 600; font-family: 'SF Mono', 'Fira Code', monospace; }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .stat-card .value { font-size: 18px; }
+            .tab-bar { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+            .result-hero h1 { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="result-hero">
+            <div class="check-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+            </div>
+            <h1>Report Generated</h1>
+            <p class="subtitle">
+                Platform: <strong>{{ platform }}</strong> &middot;
+                GSTIN: <strong>{{ summary['Seller GSTIN'] }}</strong>
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Records</div>
+                <div class="value">{{ summary['Total Records'] }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">B2C Others</div>
+                <div class="value green">{{ summary['B2C Others (<=2.5L)'] }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">B2C Large</div>
+                <div class="value" style="color: var(--red)">{{ summary['B2C Large (>2.5L)'] }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Taxable</div>
+                <div class="value accent">&#8377;{{ "{:,.0f}".format(summary['Total Taxable Value']) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Tax</div>
+                <div class="value" style="color: var(--orange)">&#8377;{{ "{:,.0f}".format(summary['Total Tax Amount']) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">HSN Codes</div>
+                <div class="value">{{ summary['Unique HSN Codes'] }}</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <p>
+                <strong>GST Portal Upload (2 Steps):</strong><br>
+                1. Download <strong>"Pivot Summary"</strong> below — clean state-wise & HSN-wise tables<br>
+                2. Open gst.gov.in → GSTR-1 → Prepare Online → Manually enter values from the Excel
+            </p>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="showTab('b2cs', this)">
+                <span class="dot dot-green"></span> 7-B2CS
+            </button>
+            <button class="tab-btn" onclick="showTab('b2cl', this)">
+                <span class="dot dot-red"></span> 5-B2CL
+            </button>
+            <button class="tab-btn" onclick="showTab('hsn', this)">
+                <span class="dot dot-blue"></span> 12-HSN
+            </button>
+            <button class="tab-btn" onclick="showTab('eco', this)">
+                <span class="dot dot-orange"></span> 14-ECO
+            </button>
+        </div>
+
+        <div class="tab-panel active" id="tab-b2cs">
+            <p class="sheet-desc">7-B2CS &mdash; Place of Supply | Rate | Taxable Value | Cess</p>
+            <div class="table-wrapper">
+                <div class="table-scroll">{{ b2c_others_data|safe }}</div>
+                <div class="table-total">
+                    <span class="tlabel">Grand Total</span>
+                    <span>Taxable <strong>{{ "{:,.2f}".format(b2c_totals.taxable) }}</strong></span>
+                    <span>IGST <strong>{{ "{:,.2f}".format(b2c_totals.igst) }}</strong></span>
+                    <span>CGST <strong>{{ "{:,.2f}".format(b2c_totals.cgst) }}</strong></span>
+                    <span>SGST <strong>{{ "{:,.2f}".format(b2c_totals.sgst) }}</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-b2cl">
+            <p class="sheet-desc">5-B2CL &mdash; GSTIN/URP | Invoices | POS | Supply Type | Rate | Taxable | Cess</p>
+            <div class="table-wrapper">
+                <div class="table-scroll">
+                    {% if b2c_large_data %}
+                        {{ b2c_large_data|safe }}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>No B2C Large transactions (invoice > &#8377;2,50,000)</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-hsn">
+            <p class="sheet-desc">12-HSN_B2C &mdash; HSN | UQC | Qty | Value | Taxable | Rate | IGST | CGST | SGST | Cess | Interstate</p>
+            <div class="table-wrapper">
+                <div class="table-scroll">{{ hsn_data|safe }}</div>
+                <div class="table-total">
+                    <span class="tlabel">Grand Total</span>
+                    <span>Qty <strong>{{ hsn_totals.qty }}</strong></span>
+                    <span>Taxable <strong>{{ "{:,.2f}".format(hsn_totals.taxable) }}</strong></span>
+                    <span>IGST <strong>{{ "{:,.2f}".format(hsn_totals.igst) }}</strong></span>
+                    <span>CGST <strong>{{ "{:,.2f}".format(hsn_totals.cgst) }}</strong></span>
+                    <span>SGST <strong>{{ "{:,.2f}".format(hsn_totals.sgst) }}</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-eco">
+            <p class="sheet-desc">14-ECO &mdash; E-Commerce Operator (TCS) Details</p>
+            <div class="table-wrapper">
+                <div class="table-scroll">
+                    {% if eco_data %}
+                        {{ eco_data|safe }}
+                        {% if eco_totals %}
+                        <div class="table-total">
+                            <span class="tlabel">Grand Total</span>
+                            <span>Taxable <strong>{{ "{:,.2f}".format(eco_totals.taxable) }}</strong></span>
+                            <span>IGST <strong>{{ "{:,.2f}".format(eco_totals.igst) }}</strong></span>
+                            <span>CGST <strong>{{ "{:,.2f}".format(eco_totals.cgst) }}</strong></span>
+                            <span>SGST <strong>{{ "{:,.2f}".format(eco_totals.cgst) }}</strong></span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>No ECO (e-commerce operator) data found</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="download-section">
+            <a href="/download_pivot/{{ pivot_file }}" class="btn-download" style="margin-right: 12px;">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                Pivot Summary (.xlsx)
+            </a>
+            <a href="/download_cleartax/{{ cleartax_file }}" class="btn-download" style="background: linear-gradient(135deg, #64748b, #475569); margin-right: 12px;">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                CleanTax Format (.xlsx)
+            </a>
+            <br><br>
+            <a href="/" class="btn-back">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                Upload Another
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>GST Filing Report Generator &middot; Files processed locally &middot; Nothing stored</p>
+    </div>
+
+    <script>
+        function showTab(name, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function fmtNum(v) {
+            if (v === '' || v === null || v === undefined) return '';
+            var n = parseFloat(String(v).replace(/,/g, ''));
+            if (isNaN(n)) return v;
+            return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        document.querySelectorAll('table').forEach(table => {
+            var headers = [];
+            table.querySelectorAll('thead th').forEach((th, i) => {
+                headers.push(th.textContent.trim().toLowerCase());
+                th.style.textAlign = 'center';
+            });
+
+            var isB2C = headers.some(h => h.includes('place of supply'));
+            var isHSN = headers.some(h => h.includes('hsn'));
+            var numCols = [];
+
+            headers.forEach((h, i) => {
+                if (h.includes('taxable') || h.includes('igst') || h.includes('cgst') || h.includes('sgst') || h.includes('cess') || h.includes('value'))
+                    numCols.push(i);
+            });
+
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                var cells = tr.querySelectorAll('td');
+                cells.forEach((td, i) => {
+                    if (numCols.includes(i)) {
+                        td.classList.add('num');
+                        var raw = td.textContent.trim();
+                        var parsed = parseFloat(raw.replace(/,/g, ''));
+                        if (!isNaN(parsed)) {
+                            td.setAttribute('data-val', parsed);
+                            if (parsed === 0) {
+                                td.textContent = '0.00';
+                                td.classList.add('zero');
+                            } else {
+                                td.textContent = fmtNum(parsed);
+                            }
+                        }
+                    }
+                    if (isB2C && i === 0) td.classList.add('label');
+                    if (isHSN && i === 0) td.classList.add('label');
+                    if (headers[i] === 'rate (%)' || headers[i] === 'rate') {
+                        td.classList.add('center');
+                        var rv = parseFloat(td.textContent);
+                        if (!isNaN(rv)) td.textContent = rv % 1 === 0 ? rv.toFixed(0) + '%' : rv + '%';
+                    }
+                });
+            });
+
+            // Hide Supply Type column in B2C table
+            if (isB2C) {
+                var supplyIdx = headers.findIndex(h => h.includes('supply type'));
+                if (supplyIdx >= 0) {
+                    table.querySelectorAll('thead th')[supplyIdx].style.display = 'none';
+                    table.querySelectorAll('tbody tr').forEach(tr => {
+                        if (tr.querySelectorAll('td')[supplyIdx])
+                            tr.querySelectorAll('td')[supplyIdx].style.display = 'none';
+                    });
+                }
+            }
+        });
+
+        // Format total bar numbers
+        document.querySelectorAll('.table-total strong').forEach(el => {
+            var raw = el.textContent.replace(/[₹,]/g, '');
+            var n = parseFloat(raw);
+            if (!isNaN(n)) el.textContent = '₹' + fmtNum(n);
+        });
+    </script>
+</body>
+</html>

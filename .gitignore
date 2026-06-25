@@ -1,0 +1,7 @@
+uploads/
+outputs/
+__pycache__/
+*.pyc
+.DS_Store
+create_sample.py
+sample_input.xlsx
